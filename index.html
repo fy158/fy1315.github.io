@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>💗 Love you 💗 My Dear XXX💗</title>
+    <style type="text/css">
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        #pinkboard {
+            animation: anim 1.5s ease-in-out infinite;
+        }
+
+        @keyframes anim {
+            0%, 100% { transform: scale(0.8); }
+            25%, 75% { transform: scale(0.7); }
+            50% { transform: scale(1); }
+        }
+
+        #name {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            margin-top: -20px;
+            font-size: 46px;
+            color: #ea80b0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<canvas id="pinkboard"></canvas>
+<canvas id="canvas"></canvas>
+
+<script type="text/javascript">
+    // 新增20句情话组成数组
+    const lovePhrases = [
+        "💗你是思念的沉淀，是傍晚的风拂过人间的温柔缱绻💗",
+        "💌宇宙无限，不及你眉眼半分温柔💌",
+        "🌙想把所有的星光收集起来，串成项链送给你🌙",
+        "☀️你的出现，让我的世界从此有了恒定的太阳☀️",
+        "✨爱是朝朝暮暮的相伴，更是岁岁年年的惦念✨",
+        "💫遇见你之后，连等待都变成了甜蜜的事情💫",
+        "🌹你在时，空气都带着甜甜的玫瑰香气🌹",
+        "🌌我见过万千风景，都不及你转身时的笑意🌌",
+        "💖喜欢你，从晨曦微露到繁星满天💖",
+        "🌟你是藏在我心底的秘密，也是明目张胆的欢喜🌟",
+        "🌿春风十里，夏阳满山，都不如你一句我在🌿",
+        "💞世界很大，幸福很小，有你刚刚好💞",
+        "🌈你的目光所及，便是我心之所向🌈",
+        "🌻你是清晨的向日葵，永远朝着光，也永远向着我🌻",
+        "💘想和你从青涩时光，走到白发苍苍💘",
+        "🌾你是我漫长岁月里，最想珍藏的那束月光🌾",
+        "💝爱是分担风雨，更是共享每一个平凡的朝夕💝",
+        "🌼你的名字，是我见过最短的情诗🌼",
+        "💟岁月流转，对你的心动从未改变💟",
+        "🌅和你在一起的每一天，都是限量版的美好🌅",
+        "💓你一笑，我的整个世界就亮了💓"
+    ];
+    const colors = [
+        "#eec996", "#8fb7d3", "#b7d4c6", "#c3bedd", "#f1d5e4", 
+        "#cae1d3", "#f3c89d", "#d0b0c3", "#819d53", "#c99294", 
+        "#cec884", "#ff8e70", "#e0a111", "#fffdf6", "#cbd7ac", 
+        "#e8c6c0", "#dc9898", "#ecc8ba"
+    ];
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let hearts = [];
+    let ww = window.innerWidth;
+    let wh = window.innerHeight;
+    let lastTime = 0;
+    const MAX_HEARTS = 50;
+
+    const MIN_FONT_SCALE = 0.02;
+    const MAX_FONT_SCALE = 0.15;
+
+    function init() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = ww * dpr;
+        canvas.height = wh * dpr;
+        canvas.style.width = `${ww}px`;
+        canvas.style.height = `${wh}px`;
+        ctx.scale(dpr, dpr);
+
+        hearts = [];
+        for (let i = 0; i < MAX_HEARTS; i++) {
+            hearts.push(new Heart());
+        }
+        
+        requestAnimationFrame(render);
+    }
+
+    function Heart() {
+        this.x = Math.random() * ww;
+        this.y = Math.random() * wh;
+        this.opacity = Math.random() * 0.5 + 0.5;
+        this.vel = {
+            x: (Math.random() - 0.5) * 3,
+            y: (Math.random() - 0.5) * 3
+        };
+        this.targetScale = Math.random() * (MAX_FONT_SCALE - MIN_FONT_SCALE) + MIN_FONT_SCALE;
+        this.scale = this.targetScale * Math.random();
+        this.width = 473.8;
+        this.height = 408.6;
+        // 为每个粒子随机分配一句情话
+        this.phrase = lovePhrases[Math.floor(Math.random() * lovePhrases.length)];
+    }
+
+    Heart.prototype.update = function () {
+        this.x += this.vel.x;
+        this.y += this.vel.y;
+        this.scale += (this.targetScale - this.scale) * 0.01;
+
+        if (this.x < -this.width || this.x > ww + this.width) {
+            this.x = Math.random() * ww;
+            this.scale = 0;
+            // 超出边界后重新随机一句情话
+            this.phrase = lovePhrases[Math.floor(Math.random() * lovePhrases.length)];
+        }
+        if (this.y < -this.height || this.y > wh + this.height) {
+            this.y = Math.random() * wh;
+            this.scale = 0;
+            // 超出边界后重新随机一句情话
+            this.phrase = lovePhrases[Math.floor(Math.random() * lovePhrases.length)];
+        }
+    };
+
+    Heart.prototype.draw = function (i) {
+        if (this.scale <= 0) return;
+        
+        ctx.globalAlpha = this.opacity;
+        ctx.font = `${180 * this.scale}px "微软雅黑"`;
+        ctx.fillStyle = colors[i % colors.length];
+        // 绘制当前粒子分配的情话
+        ctx.fillText(
+            this.phrase,
+            this.x - this.width * 0.5,
+            this.y - this.height * 0.5,
+            this.width,
+            this.height
+        );
+    };
+
+    function render(timestamp) {
+        const deltaTime = timestamp - lastTime;
+        lastTime = timestamp;
+        
+        if (deltaTime > 16.7) {
+            ctx.clearRect(0, 0, ww, wh);
+            
+            for (let i = 0; i < hearts.length; i++) {
+                hearts[i].update();
+                hearts[i].draw(i);
+            }
+        }
+        
+        requestAnimationFrame(render);
+    }
+
+    let resizeTimeout;
+    window.addEventListener("resize", function () {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            ww = window.innerWidth;
+            wh = window.innerHeight;
+            init();
+        }, 100);
+    });
+
+    init();
+</script>
+
+<script>
+    const settings = {
+        particles: {
+            length: 300,
+            duration: 2,
+            velocity: 100,
+            effect: -0.75,
+            size: 30,
+        },
+    };
+
+    (function () {
+        let lastTime = 0;
+        const vendors = ['ms', 'moz', 'webkit', 'o'];
+        for (let x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
+            window.requestAnimationFrame = window[`${vendors[x]}RequestAnimationFrame`];
+            window.cancelAnimationFrame = window[`${vendors[x]}CancelAnimationFrame`] || 
+                                         window[`${vendors[x]}CancelRequestAnimationFrame`];
+        }
+
+        if (!window.requestAnimationFrame) {
+            window.requestAnimationFrame = function (callback) {
+                const currTime = new Date().getTime();
+                const timeToCall = Math.max(0, 16 - (currTime - lastTime));
+                const id = window.setTimeout(() => callback(currTime + timeToCall), timeToCall);
+                lastTime = currTime + timeToCall;
+                return id;
+            };
+        }
+
+        if (!window.cancelAnimationFrame) {
+            window.cancelAnimationFrame = function (id) {
+                clearTimeout(id);
+            };
+        }
+    })();
+
+    class Point {
+        constructor(x = 0, y = 0) {
+            this.x = x;
+            this.y = y;
+        }
+
+        clone() {
+            return new Point(this.x, this.y);
+        }
+
+        length(length) {
+            if (typeof length === 'undefined') {
+                return Math.sqrt(this.x * this.x + this.y * this.y);
+            }
+            this.normalize();
+            this.x *= length;
+            this.y *= length;
+            return this;
+        }
+
+        normalize() {
+            const length = this.length();
+            this.x /= length;
+            this.y /= length;
+            return this;
+        }
+    }
+
+    class Particle {
+        constructor() {
+            this.position = new Point();
+            this.velocity = new Point();
+            this.acceleration = new Point();
+            this.age = 0;
+        }
+
+        initialize(x, y, dx, dy) {
+            this.position.x = x;
+            this.position.y = y;
+            this.velocity.x = dx;
+            this.velocity.y = dy;
+            this.acceleration.x = dx * settings.particles.effect;
+            this.acceleration.y = dy * settings.particles.effect;
+            this.age = 0;
+        }
+
+        update(deltaTime) {
+            this.position.x += this.velocity.x * deltaTime;
+            this.position.y += this.velocity.y * deltaTime;
+            this.velocity.x += this.acceleration.x * deltaTime;
+            this.velocity.y += this.acceleration.y * deltaTime;
+            this.age += deltaTime;
+        }
+
+        draw(context, image) {
+            if (this.age >= settings.particles.duration) return;
+            
+            function ease(t) {
+                return --t * t * t + 1;
+            }
+
+            const size = image.width * ease(this.age / settings.particles.duration);
+            context.globalAlpha = 1 - this.age / settings.particles.duration;
+            context.drawImage(
+                image,
+                this.position.x - size / 2,
+                this.position.y - size / 2,
+                size,
+                size
+            );
+        }
+    }
+
+    class ParticlePool {
+        constructor(length) {
+            this.particles = new Array(length);
+            for (let i = 0; i < this.particles.length; i++) {
+                this.particles[i] = new Particle();
+            }
+            this.firstActive = 0;
+            this.firstFree = 0;
+            this.duration = settings.particles.duration;
+        }
+
+        add(x, y, dx, dy) {
+            this.particles[this.firstFree].initialize(x, y, dx, dy);
+            
+            this.firstFree++;
+            if (this.firstFree === this.particles.length) this.firstFree = 0;
+            if (this.firstActive === this.firstFree) this.firstActive++;
+            if (this.firstActive === this.particles.length) this.firstActive = 0;
+        }
+
+        update(deltaTime) {
+            if (this.firstActive < this.firstFree) {
+                for (let i = this.firstActive; i < this.firstFree; i++) {
+                    this.particles[i].update(deltaTime);
+                }
+            } else if (this.firstFree < this.firstActive) {
+                for (let i = this.firstActive; i < this.particles.length; i++) {
+                    this.particles[i].update(deltaTime);
+                }
+                for (let i = 0; i < this.firstFree; i++) {
+                    this.particles[i].update(deltaTime);
+                }
+            }
+
+            while (this.particles[this.firstActive].age >= this.duration && this.firstActive !== this.firstFree) {
+                this.firstActive++;
+                if (this.firstActive === this.particles.length) this.firstActive = 0;
+            }
+        }
+
+        draw(context, image) {
+            if (this.firstActive < this.firstFree) {
+                for (let i = this.firstActive; i < this.firstFree; i++) {
+                    this.particles[i].draw(context, image);
+                }
+            } else if (this.firstFree < this.firstActive) {
+                for (let i = this.firstActive; i < this.particles.length; i++) {
+                    this.particles[i].draw(context, image);
+                }
+                for (let i = 0; i < this.firstFree; i++) {
+                    this.particles[i].draw(context, image);
+                }
+            }
+        }
+    }
+
+    (function (canvas) {
+        const context = canvas.getContext("2d");
+        const particles = new ParticlePool(settings.particles.length);
+        const particleRate = settings.particles.length / settings.particles.duration;
+        let time;
+        let image;
+
+        function pointOnHeart(t) {
+            return new Point(
+                160 * Math.pow(Math.sin(t), 3),
+                130 * Math.cos(t) -
+                50 * Math.cos(2 * t) -
+                20 * Math.cos(3 * t) -
+                10 * Math.cos(4 * t) +
+                25
+            );
+        }
+
+        function createParticleImage() {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = settings.particles.size;
+            canvas.height = settings.particles.size;
+
+            function to(t) {
+                const point = pointOnHeart(t);
+                point.x = canvas.width / 2 + (point.x * canvas.width) / 350;
+                point.y = canvas.height / 2 - (point.y * canvas.height) / 350;
+                return point;
+            }
+
+            ctx.beginPath();
+            let t = -Math.PI;
+            let point = to(t);
+            ctx.moveTo(point.x, point.y);
+            
+            while (t < Math.PI) {
+                t += 0.05;
+                point = to(t);
+                ctx.lineTo(point.x, point.y);
+            }
+            
+            ctx.closePath();
+            ctx.fillStyle = "#ea80b0";
+            ctx.fill();
+            
+            const img = new Image();
+            img.src = canvas.toDataURL();
+            return img;
+        }
+
+        function render(timestamp) {
+            requestAnimationFrame(render);
+            
+            if (!image) {
+                image = createParticleImage();
+                return;
+            }
+
+            const newTime = timestamp / 1000;
+            const deltaTime = newTime - (time || newTime);
+            time = newTime;
+
+            context.clearRect(0, 0, canvas.width, canvas.height);
+
+            const amount = particleRate * deltaTime;
+            for (let i = 0; i < amount; i++) {
+                const pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+                const dir = pos.clone().length(settings.particles.velocity);
+                particles.add(
+                    canvas.width / 2 + pos.x,
+                    canvas.height / 2 - pos.y,
+                    dir.x,
+                    -dir.y
+                );
+            }
+
+            particles.update(deltaTime);
+            particles.draw(context, image);
+        }
+
+        function onResize() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = canvas.clientWidth * dpr;
+            canvas.height = canvas.clientHeight * dpr;
+            canvas.style.width = `${canvas.clientWidth}px`;
+            canvas.style.height = `${canvas.clientHeight}px`;
+            context.scale(dpr, dpr);
+        }
+
+        let resizeTimer;
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(onResize, 100);
+        });
+
+        setTimeout(() => {
+            onResize();
+            render(0);
+        }, 10);
+    })(document.getElementById("pinkboard"));
+</script>
+</body>
+</html>
